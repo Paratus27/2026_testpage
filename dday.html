@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>인터넷활용 실습 템플릿</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>조효근</h1>
+  <p class="subtitle">광운대 소프트웨어학부 학생입니다</p>
+</header>
+<nav>
+  <a href="index.html">Home</a>
+  <a href="about.html">About</a>
+  <a href="portfolio.html">Portfolio</a>
+  <a href="contact.html">Contact</a>
+</nav>
+<main class="container">
+<section>
+  <script>
+    let now = new Date();
+    let yearStr = prompt("목표 연도를 입력하세요. (ex:2026)", "2026");
+    let monthStr = prompt("목표 월을 입력하세요. (ex:10)", "10");
+    let dayStr = prompt("목표 일을 입력하세요. (ex:27)", "27");
+    
+    document.write("dday계산기입니다. <br>")
+    if(!yearStr || !monthStr || !dayStr){
+      document.write("계산을 취소했습니다.");
+    }
+    else{
+      let year = parseInt(yearStr);
+      let month = parseInt(monthStr);
+      let day = parseInt(dayStr);
+
+      let targetDate = new Date(year, month-1, day);
+      let diffMs = targetDate.getTime() - now.getTime();
+      
+      let diffDay = Math.ceil(diffMs/(1000*60*60*24));
+      if(diffDay > 0){
+        document.write("D-"+diffDay);
+      }else if(diffDay==0){
+        document.write("D-Day");
+      }else{
+        document.write("D+"+Math.abs(diffDay));
+      }
+    
+    }
+  
+  </script>
+</section>
+</main>
+<footer>
+  <small>&copy; <span id="year"></span> 조효근 | <a href="copyright.html" style="color: inherit; text-decoration: underline;">Copyright</a></small>
+</footer>
+<script src="script.js"></script>
+</body>
+</html>
