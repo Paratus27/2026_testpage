@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>인터넷활용 실습 템플릿</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body {
+      /*글씨체 통일과 디자인의 통일을 위해서 이 부분은 수정을 했음.*/
+      padding: 0px;
+    }
+
+    ul {
+      list-style-type: none;
+      /* 기본 불릿 제거 */
+      padding: 0;
+    }
+
+    li {
+      margin: 5px 0;
+      padding: 10px;
+      border-bottom: 1px solid #ccc;
+      cursor: pointer;
+      /* 클릭 가능하다는 표시 */
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* 클릭 시 삭제 안내 툴팁 효과 (댓글 내용 바로 뒤에 표시) */
+    li:hover .comment-text::after {
+      content: " (클릭하여 삭제)";
+      color: red;
+      font-size: 0.8em;
+      font-weight: bold;
+    }
+
+    .comment-time {
+      color: #94a3b8;
+      font-size: 0.85em;
+      margin-left: auto;
+      padding-left: 15px;
+    }
+
+    button {
+      padding: 10px 20px;
+      font-size: 16px;
+      background-color: #4CAF50;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+
+<body onload="addComment()">
+  <header>
+    <h1>조효근</h1>
+    <p class="subtitle">광운대 소프트웨어학부 학생입니다</p>
+  </header>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="about.html">About</a>
+    <a href="portfolio.html">Portfolio</a>
+    <a href="contact.html">Contact</a>
+  </nav>
+  <main class="container">
+    <section>
+      <script>
+        function addComment() {
+          var inputStr = prompt("추가할 댓글 내용을 입력하세요:", "오늘 수업 너무 재밌어요!");
+          if (inputStr == null || inputStr.trim() == "") {
+            return;
+          }
+
+          var parent = document.getElementById("commentList");
+
+          var now = new Date();
+          var year = now.getFullYear();
+          var month = String(now.getMonth() + 1).padStart(2, '0');
+          var day = String(now.getDate()).padStart(2, '0');
+          var hours = String(now.getHours()).padStart(2, '0');
+          var minutes = String(now.getMinutes()).padStart(2, '0');
+          var timeStr = year + "-" + month + "-" + day + " " + hours + ":" + minutes;
+
+          var newLi = document.createElement("li");
+          newLi.innerHTML = '<span class="comment-text">' + inputStr + '</span><span class="comment-time">' + timeStr + '</span>';
+
+
+          newLi.onclick = function () {
+            var p = this.parentElement;
+            p.removeChild(this);
+          };
+
+          parent.appendChild(newLi);
+        }
+      </script>
+      <h3>댓글 목록</h3>
+      <p>아래 목록을 클릭하면 해당 항목이 삭제됩니다.</p>
+      <hr>
+      <button onclick="addComment()">+ 댓글 추가하기</button>
+      <!-- 댓글이 들어갈 목록 -->
+      <ul id="commentList">
+        <!-- 자바스크립트로 여기에 li가 추가됩니다 -->
+      </ul>
+    </section>
+  </main>
+  <footer>
+    <small>&copy; <span id="year"></span> 조효근 | <a href="copyright.html"
+        style="color: inherit; text-decoration: underline;">Copyright</a></small>
+  </footer>
+  <script src="script.js"></script>
+</body>
+
+</html>

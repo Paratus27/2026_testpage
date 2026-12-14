@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>인터넷활용 실습 템플릿</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* 메뉴 박스 테두리 스타일 (fieldset 대체) */
+    #menu_box {
+      border: 1px solid white;
+      padding: 15px;
+      margin-bottom: 15px;
+      border-radius: 5px;
+    }
+
+    /* 각 메뉴 줄을 가로 한 줄로 정렬 */
+    #menu_box>div {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    /* style.css의 input 스타일(width: 100% 등) 덮어쓰기 */
+    #menu_box input[type="checkbox"] {
+      width: auto;
+      margin: 0;
+    }
+
+    #menu_box input[type="number"] {
+      width: 70px !important;
+      margin: 0;
+    }
+
+    /* 추가 기능: 주문 요약 박스 */
+    #order_summary {
+      margin: 12px 0 18px 0;
+      padding: 12px;
+      background-color: rgba(20, 22, 28, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 6px;
+      font-size: 0.95em;
+    }
+
+    #delivery_tip {
+      margin-top: 6px;
+      font-size: 0.9em;
+      color: #93c5fd;
+    }
+  </style>
+  <script>
+    /* 기능 1: 가격 계산 및 주문 요약 업데이트 함수 */
+    function recalc() {
+      var total = 0;
+      var checks = document.getElementsByClassName("menu-check");
+      var qtys = document.getElementsByClassName("menu-qty");
+      var names = document.getElementsByClassName("menu-name");
+      var summaryList = [];
+
+      for (var i = 0; i < checks.length; i++) {
+        if (checks[i].checked) {
+          var price = parseInt(checks[i].value);
+          var quantity = parseInt(qtys[i].value);
+
+          if (isNaN(quantity) || quantity < 1) {
+            quantity = 1;
+          }
+          total += price * quantity;
+          summaryList.push(names[i].textContent + " " + quantity + "개");
+        }
+      }
+
+      document.getElementById("total").value = total;
+
+      // 추가 기능: 선택 메뉴 요약 및 무료배달 안내
+      var summaryEl = document.getElementById("summary_text");
+      var tipEl = document.getElementById("delivery_tip");
+
+      if (summaryList.length === 0) {
+        summaryEl.textContent = "선택된 메뉴가 없습니다.";
+        tipEl.textContent = "※ 20,000원 이상 주문 시 무료 배달!";
+      } else {
+        summaryEl.textContent = "선택 내역: " + summaryList.join(", ");
+        if (total >= 20000) {
+          tipEl.textContent = "🎉 20,000원 이상 주문으로 무료 배달 대상입니다!";
+        } else {
+          tipEl.textContent = "💡 " + (20000 - total) + "원 더 담으시면 무료 배달이 적용됩니다.";
+        }
+      }
+    }
+
+    /* 추가 기능: 전체 선택 / 전체 해제 */
+    function toggleAllMenus(isChecked) {
+      var checks = document.getElementsByClassName("menu-check");
+      for (var i = 0; i < checks.length; i++) {
+        checks[i].checked = isChecked;
+      }
+      recalc();
+    }
+
+    /* 기능 2: 주소 입력 확인 (onblur) */
+    function checkAddress() {
+      var addr = document.getElementById("addr");
+      if (addr.value.trim() == "") {
+        alert("배달 받으실 주소를 반드시 입력해주세요!");
+        setTimeout(function () {
+          addr.focus();
+        }, 0);
+      }
+    }
+
+    /* 기능 3: 주문 전송 제어 (onsubmit) */
+    function validate(e) {
+      var total = parseInt(document.getElementById("total").value);
+      var addr = document.getElementById("addr");
+
+      // 1. 메뉴를 선택하지 않은 경우
+      if (total == 0) {
+        alert("상품을 적어도 하나는 선택해야 주문 가능합니다.");
+        e.preventDefault();
+        return false;
+      }
+
+      // 2. 주소를 입력하지 않은 경우
+      if (addr.value.trim() == "") {
+        alert("배달 받으실 주소를 반드시 입력해주세요!");
+        e.preventDefault();
+        setTimeout(function () {
+          addr.focus();
+        }, 0);
+        return false;
+      }
+
+      // 3. 정상 주문 시에도 페이지 이동 없이 알림창만 출력
+      alert("주문이 완료되었습니다!\n배달 주소: " + addr.value + "\n총 결제금액: " + total + "원");
+      e.preventDefault();
+      return false;
+    }
+  </script>
+</head>
+
+<body>
+  <header>
+    <h1>조효근</h1>
+    <p class="subtitle">광운대 소프트웨어학부 학생입니다</p>
+  </header>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="about.html">About</a>
+    <a href="portfolio.html">Portfolio</a>
+    <a href="contact.html">Contact</a>
+  </nav>
+  <main class="container">
+    <section>
+      <h3>피자 주문서 (이벤트 활용)</h3>
+      <hr>
+
+      <form action="#" onsubmit="return validate(event)">
+
+        <div id="menu_box">
+          <h4>[메뉴 선택]</h4>
+          <div style="margin-bottom: 12px;">
+            <button type="button" onclick="toggleAllMenus(true)">전체 선택</button>
+            <button type="button" onclick="toggleAllMenus(false)">전체 해제</button>
+          </div>
+
+          <div>
+            <input type="checkbox" class="menu-check" value="15000" onchange="recalc()">
+            <span class="menu-name">콤비네이션 피자</span> (15,000원)
+            <input type="number" class="menu-qty" value="1" min="1" style="width: 80px;" onchange="recalc()"
+              onkeyup="recalc()"> 개
+          </div>
+          <div>
+            <input type="checkbox" class="menu-check" value="12000" onchange="recalc()">
+            <span class="menu-name">페퍼로니 피자</span> (12,000원)
+            <input type="number" class="menu-qty" value="1" min="1" style="width: 80px;" onchange="recalc()"
+              onkeyup="recalc()"> 개
+          </div>
+          <div>
+            <input type="checkbox" class="menu-check" value="2000" onchange="recalc()">
+            <span class="menu-name">치즈 토핑 추가</span> (2,000원)
+            <input type="number" class="menu-qty" value="1" min="1" style="width: 80px;" onchange="recalc()"
+              onkeyup="recalc()"> 개
+          </div>
+          <div>
+            <input type="checkbox" class="menu-check" value="1500" onchange="recalc()">
+            <span class="menu-name">콜라 1.25L</span> (1,500원)
+            <input type="number" class="menu-qty" value="1" min="1" style="width: 80px;" onchange="recalc()"
+              onkeyup="recalc()"> 개
+          </div>
+        </div>
+
+        <div id="order_summary">
+          <div id="summary_text">선택된 메뉴가 없습니다.</div>
+          <div id="delivery_tip">※ 20,000원 이상 주문 시 무료 배달!</div>
+        </div>
+
+        배달 주소: <input type="text" id="addr" size="50" onblur="checkAddress()" placeholder="주소를 입력하세요">
+        <br><br>
+
+        주문 합계: <input type="text" id="total" value="0" readonly> 원
+        <br><br>
+
+        <input type="submit" value="주문하기">
+        <input type="reset" value="초기화" onclick="setTimeout(recalc, 0)">
+      </form>
+    </section>
+  </main>
+  <footer>
+    <small>&copy; <span id="year"></span> 조효근 | <a href="copyright.html"
+        style="color: inherit; text-decoration: underline;">Copyright</a></small>
+  </footer>
+  <script src="script.js"></script>
+</body>
+
+</html>

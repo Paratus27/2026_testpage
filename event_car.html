@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>인터넷활용 실습 템플릿</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* 자동차 전용 주행 박스 */
+    #track {
+      position: relative;
+      width: 100%;
+      height: 360px;
+      margin-top: 15px;
+      border: 4px solid #ef4444;
+      border-radius: 8px;
+      background-color: rgba(15, 17, 23, 0.85);
+      overflow: hidden;
+    }
+
+    #car {
+      position: absolute; /* 트랙 박스 기준 절대 위치 */
+      left: 20px;         /* 초기 x좌표 */
+      top: 40px;          /* 경적 말풍선이 위쪽에서 잘리지 않도록 초기 y좌표 조정 */
+      width: 90px;
+      height: 40px;
+      background-color: violet;
+      border: 2px solid white;
+      border-radius: 6px;
+      color: white;
+      font-weight: bold;
+      text-align: center;
+      line-height: 36px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+      transition: background-color 0.1s;
+    }
+
+    /* 추가 기능: 경적 말풍선 스타일 */
+    #horn_bubble {
+      position: absolute;
+      top: -32px;
+      left: 50%;
+      transform: translateX(-50%);
+      background-color: #facc15;
+      color: #111827;
+      font-size: 12px;
+      font-weight: bold;
+      padding: 2px 8px;
+      border-radius: 10px;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+      display: none;
+    }
+
+    #info {
+      margin-top: 12px;
+      padding: 10px 15px;
+      background: rgba(36, 40, 51, 0.9);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 6px;
+    }
+
+    .control-bar {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin-top: 10px;
+    }
+  </style>
+  <script>
+    var startX = 20;
+    var startY = 40;
+    var x = startX;
+    var y = startY;
+    var baseSpeed = 4;      // 기본 이동 속도 (프레임당 px)
+    var keys = {};          // 현재 눌려 있는 키 상태 저장
+    var isShiftPressed = false;
+    var lastDirText = "대기 중";
+    var hornTimer = null;
+
+    /* 추가 기능: 경적 울리기 (Space 키) */
+    function honkHorn() {
+      var bubble = document.getElementById("horn_bubble");
+      bubble.style.display = "block";
+      lastDirText = "경적 울림(빵빵!)";
+      updateInfo();
+
+      if (hornTimer) {
+        clearTimeout(hornTimer);
+      }
+      hornTimer = setTimeout(function () {
+        bubble.style.display = "none";
+      }, 800);
+    }
+
+    /* 위치 및 속도 초기화 */
+    function resetCar() {
+      x = startX;
+      y = startY;
+      baseSpeed = 4;
+      lastDirText = "초기화됨";
+
+      var car = document.getElementById("car");
+      var carLabel = document.getElementById("car_label");
+      var speedBtn = document.getElementById("speedBtn");
+
+      car.style.left = x + "px";
+      car.style.top = y + "px";
+      car.style.backgroundColor = isShiftPressed ? "#f43f5e" : "violet";
+      carLabel.textContent = "Car";
+      speedBtn.textContent = "속도: 보통";
+      updateInfo();
+    }
+
+    /* 기본 속도 전환 */
+    function toggleSpeed() {
+      var speedBtn = document.getElementById("speedBtn");
+      if (baseSpeed === 4) {
+        baseSpeed = 8;
+        speedBtn.textContent = "속도: 빠름";
+      } else {
+        baseSpeed = 4;
+        speedBtn.textContent = "속도: 보통";
+      }
+    }
+
+    /* 하단 정보창 업데이트 */
+    function updateInfo() {
+      var info = document.getElementById("info");
+      var boostLabel = isShiftPressed ? " [부스트 ON]" : " [부스트 OFF]";
+      info.innerHTML = "트랙 내 좌표 (x, y) = (" + Math.round(x) + ", " + Math.round(y) + ") | 상태: " + lastDirText + boostLabel;
+    }
+
+    window.addEventListener("load", function () {
+      var car = document.getElementById("car");
+      var carLabel = document.getElementById("car_label");
+      var track = document.getElementById("track");
+
+      // 키를 눌렀을 때
+      document.addEventListener("keydown", function (e) {
+        // Space키(32) 누르면 경적 울리기 (기본 스크롤 방지)
+        if (e.keyCode === 32) {
+          e.preventDefault();
+          honkHorn();
+          return;
+        }
+
+        // R키(82) 누르면 위치 초기화
+        if (e.keyCode === 82) {
+          resetCar();
+          return;
+        }
+
+        // Shift 키 눌림 즉시 부스트 상태 및 빨간색 반영
+        if (e.key === "Shift" || e.shiftKey) {
+          isShiftPressed = true;
+          car.style.backgroundColor = "#f43f5e";
+          updateInfo();
+        }
+
+        // 방향키 입력 시 브라우저 기본 스크롤 방지 및 키 상태 기록
+        if ([37, 38, 39, 40].indexOf(e.keyCode) !== -1) {
+          e.preventDefault();
+          keys[e.keyCode] = true;
+        }
+      });
+
+      // 키에서 손을 뗐을 때
+      document.addEventListener("keyup", function (e) {
+        // Shift 키에서 손을 떼면 즉시 부스트 해제 및 보라색 복귀
+        if (e.key === "Shift" || !e.shiftKey) {
+          isShiftPressed = false;
+          car.style.backgroundColor = "violet";
+          updateInfo();
+        }
+
+        if ([37, 38, 39, 40].indexOf(e.keyCode) !== -1) {
+          keys[e.keyCode] = false;
+        }
+      });
+
+      // 브라우저 창 포커스를 잃었을 때 키 눌림 초기화
+      window.addEventListener("blur", function () {
+        keys = {};
+        isShiftPressed = false;
+        car.style.backgroundColor = "violet";
+      });
+
+      // 부드러운 연속 이동 루프 (Shift를 누르거나 떼어도 멈추지 않음)
+      function gameLoop() {
+        var speed = isShiftPressed ? baseSpeed * 2 : baseSpeed;
+        var maxX = track.clientWidth - car.offsetWidth;
+        var maxY = track.clientHeight - car.offsetHeight;
+        var moved = false;
+
+        if (keys[37]) { // 왼쪽 (37)
+          x = Math.max(0, x - speed);
+          carLabel.textContent = "◀ Car";
+          lastDirText = "왼쪽";
+          moved = true;
+        }
+        if (keys[39]) { // 오른쪽 (39)
+          x = Math.min(maxX, x + speed);
+          carLabel.textContent = "Car ▶";
+          lastDirText = "오른쪽";
+          moved = true;
+        }
+        if (keys[38]) { // 위쪽 (38)
+          y = Math.max(0, y - speed);
+          carLabel.textContent = "▲ Car";
+          lastDirText = "위쪽";
+          moved = true;
+        }
+        if (keys[40]) { // 아래쪽 (40)
+          y = Math.min(maxY, y + speed);
+          carLabel.textContent = "▼ Car";
+          lastDirText = "아래쪽";
+          moved = true;
+        }
+
+        if (moved) {
+          car.style.left = x + "px";
+          car.style.top = y + "px";
+          updateInfo();
+        }
+
+        requestAnimationFrame(gameLoop);
+      }
+
+      requestAnimationFrame(gameLoop);
+    });
+  </script>
+</head>
+
+<body>
+  <header>
+    <h1>조효근</h1>
+    <p class="subtitle">광운대 소프트웨어학부 학생입니다</p>
+  </header>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="about.html">About</a>
+    <a href="portfolio.html">Portfolio</a>
+    <a href="contact.html">Contact</a>
+  </nav>
+  <main class="container">
+    <section>
+      <h3>실습 2: 키보드 자동차</h3>
+      <p>방향키(←, ↑, →, ↓)로 운전하세요. <strong>Shift</strong>는 부스트, <strong>Space</strong>는 경적, <strong>R키</strong>는 위치 초기화입니다.</p>
+      <div class="control-bar">
+        <button type="button" id="speedBtn" onclick="toggleSpeed()">속도: 보통</button>
+        <button type="button" onclick="honkHorn()">경적 울리기 (Space)</button>
+        <button type="button" onclick="resetCar()">위치 초기화 (R)</button>
+      </div>
+
+      <!-- 자동차 주행 전용 네모 박스 -->
+      <div id="track">
+        <div id="car">
+          <div id="horn_bubble">빵빵! 📢</div>
+          <span id="car_label">Car</span>
+        </div>
+      </div>
+
+      <div id="info">트랙 내 좌표 (x, y) = (20, 40) | 상태: 대기 중 [부스트 OFF]</div>
+    </section>
+  </main>
+
+  <footer>
+    <small>&copy; <span id="year"></span> 조효근 | <a href="copyright.html"
+        style="color: inherit; text-decoration: underline;">Copyright</a></small>
+  </footer>
+  <script src="script.js"></script>
+</body>
+
+</html>
